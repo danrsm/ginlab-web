@@ -20,7 +20,7 @@ const weekOf = d => { const s = new Date(d); s.setDate(s.getDate() - s.getDay())
   const [common, data] = await Promise.all([GL.raw("dashboards/common.js", "master", { cache: "no-cache" }).then(r => r.text()), GL.loadDash(week)]);
   window.DASH = data;
   window.DASH_ONLINE = { readerBase: "reader.html", apply: GL.apply, loadData: () => GL.loadDash(week) };
-  const page = html.replace('<script src="../common.js"></script>', () => "<script>" + common.replace(/<\/script/gi, "<\\/script") + "<\/script>")
+  const page = html.replace('<script src="../common.js"><\/script>', () => "<script>" + common.replace(/<\/script/gi, "<\\/script") + "<\/script>")
                    .replace("<head>", '<head><meta name="robots" content="noindex">');
   document.open(); document.write(page); document.close();
   GL.addLogout();
