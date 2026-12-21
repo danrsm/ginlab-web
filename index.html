@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>ginlab</title><meta name="theme-color" content="#0b1220">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head>
+<body style="margin:0;background:#0b1220;color:#9fb0c8;font:15px system-ui,sans-serif"><p style="padding:24px" id="msg">Loading…</p>
+<script src="online.js"></script>
+<script>
+// The weekly dashboard: page design from master, data from the web-data branch (built by the repo's Action).
+const weekOf = d => { const s = new Date(d); s.setDate(s.getDate() - s.getDay()); const t = new Date(s); t.setDate(t.getDate() + 3 - ((t.getDay() + 6) % 7));
+  const y = t.getFullYear(), w = 1 + Math.round(((t - new Date(y, 0, 4)) / 864e5 - 3 + ((new Date(y, 0, 4).getDay() + 6) % 7)) / 7); return `${y}-W${String(w).padStart(2, "0")}`; };
+(async () => {
+  await GL.token();
+  let week = new URLSearchParams(location.search).get("week") || weekOf(new Date()), html;
+  for (let back = 0; back < 3; back++) {                     // next week's page may not exist yet
+    const r = await GL.raw(`dashboards/${week}/index.html`, "master", { cache: "no-cache" });
+    if (r.ok) { html = await r.text(); break; }
+    const d = new Date(); d.setDate(d.getDate() - 7 * (back + 1)); week = weekOf(d);
+  }
+  if (!html) throw new Error("no dashboard page found");
+  const [common, data] = await Promise.all([GL.raw("dashboards/common.js", "master", { cache: "no-cache" }).then(r => r.text()), GL.loadDash(week)]);
+  window.DASH = data;
+  window.DASH_ONLINE = { readerBase: "reader.html", apply: GL.apply, loadData: () => GL.loadDash(week) };
+  const page = html.replace('<script src="../common.js"></script>', () => "<script>" + common.replace(/<\/script/gi, "<\\/script") + "<\/script>")
+                   .replace("<head>", '<head><meta name="robots" content="noindex">');
+  document.open(); document.write(page); document.close();
+  GL.addLogout();
+})().catch(e => { document.getElementById("msg").textContent = "Error: " + e.message; });
+</script></body></html>

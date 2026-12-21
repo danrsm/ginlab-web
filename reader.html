@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ginlab</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#262626" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f6f6" media="(prefers-color-scheme: light)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ginlab">
+<link rel="stylesheet" href="app.css">
+<script src="online.js"></script>
+<script src="reader-shim.js"></script>
+<script src="vendor/marked.umd.js"></script>
+<script src="vendor/js-yaml.min.js"></script>
+</head>
+<body>
+<div id="app">
+  <aside id="left">
+    <div class="left-tabs">
+      <button data-ltab="chats" class="active" title="Chats with Claude, shared and your own, with the drafts they are working on">Chats</button>
+      <button data-ltab="files" title="Files">Files</button>
+      <button data-ltab="search" title="Search (Ctrl+Shift+F)">Search</button>
+    </div>
+    <div id="ltab-files" class="ltab" hidden>
+      <div id="cur-page" class="cur-row" hidden></div>
+      <input id="tree-filter" placeholder="Filter pages…" autocomplete="off">
+      <nav id="tree"></nav>
+    </div>
+    <div id="ltab-search" class="ltab" hidden>
+      <input id="search-input" placeholder="Search all text…" autocomplete="off">
+      <div id="search-results"></div>
+    </div>
+    <div id="ltab-chats" class="ltab">
+      <div id="cur-chat" class="cur-row"></div>
+      <div id="push-bar" hidden></div>
+      <div id="chats"></div>
+    </div>
+  </aside>
+  <div class="resizer" data-for="left"></div>
+
+  <main id="center">
+    <header id="topbar">
+      <button id="nav-back" title="Back (Alt+←)">‹</button>
+      <button id="nav-fwd" title="Forward (Alt+→)">›</button>
+      <div id="crumbs"></div>
+      <div class="spacer"></div>
+      <div class="seg" id="view-mode">
+        <button data-mode="preview" class="active">Preview</button>
+        <button data-mode="source">Source</button>
+        <button data-mode="edit">Edit</button>
+      </div>
+      <button id="btn-graph" title="Graph view (Ctrl+G)">Graph</button>
+      <button id="btn-switcher" title="Quick switcher (Ctrl+K)">⌘K</button>
+      <button id="btn-upload" title="Add documents to the vault (or drop files on the window)">Upload</button>
+      <button id="btn-sync" title="Commit edits made in the editor, get the latest changes from GitHub and upload yours">Sync</button>
+      <button id="me" hidden></button>
+      <a id="btn-dash" href="index.html" title="This week's dashboard">Dashboard</a>
+      <button id="btn-right" title="Show or hide the side panel (Ctrl+J)">Links</button>
+    </header>
+    <div id="viewer"></div>
+  </main>
+  <div class="resizer" data-for="right"></div>
+
+  <aside id="right">
+    <div class="right-tabs">
+      <button data-rtab="chat" class="active">Chat</button>
+      <button data-rtab="links">Links</button>
+    </div>
+    <section id="rtab-chat" class="rtab">
+      <div id="chat-head">
+        <select id="session-select" title="Claude Code session"></select>
+        <button id="btn-new-session" title="New chat: private or shared">New</button>
+        <button id="btn-share" hidden>Invite</button>
+        <button id="btn-terminal" title="Continue this session in a terminal (claude --resume)">Terminal</button>
+      </div>
+      <div id="chat-meta"></div>
+      <div id="chat-log"></div>
+      <form id="chat-form">
+        <textarea id="chat-input" rows="3" placeholder="Ask about the vault, or ask Claude to add or edit pages… (Enter to send, Shift+Enter for a newline)"></textarea>
+        <div id="chat-controls">
+          <label title="Tell Claude which page you have open"><input type="checkbox" id="opt-context" checked> this page</label>
+          <label title="Open pages Claude refers to or edits"><input type="checkbox" id="opt-autoopen" checked> auto-open</label>
+          <select id="opt-mode" title="What Claude may do without asking">
+            <option value="read">Read only</option>
+            <option value="edit" selected>Edit + git</option>
+            <option value="full">Full access</option>
+          </select>
+          <select id="opt-model" title="Model">
+            <option value="">default model</option>
+            <option value="opus">Opus</option>
+            <option value="sonnet">Sonnet</option>
+            <option value="haiku">Haiku</option>
+          </select>
+          <div class="spacer"></div>
+          <button type="button" id="btn-stop" hidden>Stop</button>
+          <button type="submit" id="btn-send">Send</button>
+        </div>
+      </form>
+    </section>
+    <section id="rtab-links" class="rtab" hidden>
+      <div id="local-graph-wrap"><canvas id="local-graph"></canvas></div>
+      <div id="links-panel"></div>
+    </section>
+  </aside>
+  <nav id="mnav">
+    <button data-pane="chats">Chats</button>
+    <button data-pane="files">Files</button>
+    <button data-pane="search">Search</button>
+    <button data-pane="links">Links</button>
+  </nav>
+</div>
+
+<div id="switcher" hidden>
+  <div class="switcher-box">
+    <input id="switcher-input" placeholder="Jump to a page…" autocomplete="off">
+    <div id="switcher-list"></div>
+  </div>
+</div>
+
+<div id="upload" hidden>
+  <form class="switcher-box upload-box" method="dialog">
+    <h3>Upload to the vault</h3>
+    <ul id="upload-list"></ul>
+    <label>Folder <select id="upload-folder"></select></label>
+    <p class="upload-note">Saved and pushed to GitHub under your name. Private is for documents not meant to be published.</p>
+    <div class="upload-actions">
+      <button type="button" id="upload-cancel">Cancel</button>
+      <button type="submit" id="upload-go">Upload</button>
+    </div>
+  </form>
+</div>
+<input type="file" id="upload-input" multiple hidden>
+
+<div id="newchat" hidden>
+  <form class="switcher-box upload-box">
+    <h3>New chat</h3>
+    <input id="nc-title" placeholder="Title (optional)" autocomplete="off">
+    <div id="nc-people"></div>
+    <p class="upload-note">Messages start with each person's name, so Claude knows who said what. Claude answers in the chat or drafts a page in Brainstorm/; nothing joins the knowledge base until you ask.</p>
+    <div class="upload-actions">
+      <button type="button" id="nc-cancel">Cancel</button>
+      <button type="submit" class="primary">Start</button>
+    </div>
+  </form>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
