@@ -1619,15 +1619,17 @@ const _fetch = window.fetch;
 window.fetch = async (...a) => { const r = await _fetch(...a); if (r.status === 401) location.href = '/login'; return r; };
 
 // ginlab reader mode: browse and read only (no chat, editing, upload or sync).
+const EMBED = new URLSearchParams(location.search).has('embed');
 async function initReader() {
   $('#app').classList.add('reader');
+  if (EMBED) $('#app').classList.add('embed');
   await loadIndex();
   renderTree();
   showLeftTab(store.get('ltab', 'files') === 'chats' ? 'files' : store.get('ltab', 'files'));
   showRightTab('links');
   const h = parseHash();
   const start = h?.path && (V.files.has(h.path) || h.path === ':graph') ? h : { path: V.files.has(store.get('last')) ? store.get('last') : 'Dashboard.md' };
-  setPane(MOBILE.matches ? (h?.path ? 'page' : 'files') : 'page');
+  setPane(EMBED || (MOBILE.matches && h?.path) ? 'page' : MOBILE.matches ? 'files' : 'page');
   autoOpening = true; open(start.path, { anchor: start.anchor }); autoOpening = false;
   listenForChanges();
 }

@@ -263,3 +263,9 @@ body.dropping #viewer { outline: 2px dashed var(--accent); outline-offset: -8px;
   #app.reader #right { grid-column: 5; }
   #app.reader > .resizer:not([data-for=left]) { display: none; }
 }
+
+/* embed mode (?embed=1): only the page, for the dashboard's context pop-up */
+#app.reader.embed { grid-template-columns: 1fr !important; }
+#app.reader.embed > #left, #app.reader.embed > #right, #app.reader.embed > .resizer, #app.reader.embed #mnav,
+#app.reader.embed #btn-right, #app.reader.embed #btn-dash, #app.reader.embed #btn-graph, #app.reader.embed #btn-switcher { display: none !important; }
+#app.reader.embed #center { grid-column: 1 !important; display: flex !important; }
