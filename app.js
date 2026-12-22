@@ -736,6 +736,7 @@ class Graph {
     this.c = canvas; this.ctx = canvas.getContext('2d'); this.onOpen = onOpen;
     this.nodes = []; this.edges = []; this.view = { x: 0, y: 0, k: 1 }; this.hover = null; this.alpha = 0; this.autoFit = true;
     new ResizeObserver(() => this.resize()).observe(canvas);
+    addEventListener('themechange', () => this.draw());
     let drag = null, pan = null, moved = false;
     const pt = e => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left - this.view.x) / this.view.k, y: (e.clientY - r.top - this.view.y) / this.view.k, sx: e.clientX, sy: e.clientY }; };
     canvas.addEventListener('mousedown', e => { const p = pt(e); moved = false; const n = this.nodeAt(p); if (n) { drag = n; n.fixed = true; } else { pan = { ...p, vx: this.view.x, vy: this.view.y }; this.autoFit = false; } });
