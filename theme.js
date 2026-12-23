@@ -1,4 +1,4 @@
-// Vault pages wear the weekly dashboard's theme (see "The week's theme" in dashboards/DESIGN.md).
+// Vault pages wear the weekly dashboard's theme (see "The month's theme" in dashboards/DESIGN.md).
 // Each dashboard page has a <style id="theme" data-week="2026-W51"> that sets the --th-* variables; app.css maps
 // them onto the reader's colours when <html> has the class "themed". The dashboard (common.js) saves its theme in
 // localStorage['dash-theme'] = {week, css, t} whenever it is opened or focused, so a page opened from it matches,

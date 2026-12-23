@@ -1,7 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex"><title>ginlab</title><meta name="theme-color" content="#0b1220">
-<link rel="icon" href="icon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"></head>
+<link rel="icon" href="icon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<!-- Phone app: Add to Home Screen opens the site full screen. Copied into the dashboard page below, which replaces this one. -->
+<link class="app" rel="manifest" href="manifest.webmanifest"><meta class="app" name="mobile-web-app-capable" content="yes"><meta class="app" name="apple-mobile-web-app-capable" content="yes">
+<meta class="app" name="apple-mobile-web-app-title" content="GIN-lab"><meta class="app" name="apple-mobile-web-app-status-bar-style" content="black"></head>
 <body style="margin:0;background:#0b1220;color:#9fb0c8;font:15px system-ui,sans-serif"><p style="padding:24px" id="msg">Loading…</p>
 <script src="online.js"></script>
 <script>
@@ -20,9 +23,16 @@ const weekOf = d => { const s = new Date(d); s.setDate(s.getDate() - s.getDay())
   const [common, data] = await Promise.all([GL.raw("dashboards/common.js", "master", { cache: "no-cache" }).then(r => r.text()), GL.loadDash(week)]);
   window.DASH = data;
   window.DASH_ONLINE = { readerBase: "reader.html", apply: GL.apply, loadData: () => GL.loadDash(week) };
+  const bar = (html.match(/--th-bg:\s*(#[0-9a-f]{3,8})/i) || [])[1] || "#0b1220";      // the status bar takes the theme's background
+  const app = [...document.querySelectorAll("head .app")].map(e => e.outerHTML).join("") + `<meta name="theme-color" content="${bar}">`;
   const page = html.replace('<script src="../common.js"><\/script>', () => "<script>" + common.replace(/<\/script/gi, "<\\/script") + "<\/script>")
-                   .replace("<head>", '<head><meta name="robots" content="noindex">');
+                   .replace("<head>", () => '<head><meta name="robots" content="noindex">' + app);
   document.open(); document.write(page); document.close();
   GL.addLogout();
-})().catch(e => { document.getElementById("msg").textContent = "Error: " + e.message; });
+})().catch(e => { 
+  const m = document.getElementById("msg"), b = document.createElement("button");
+  m.textContent = "Error: " + e.message + " ";
+  b.textContent = "Try again"; b.onclick = () => location.reload();   // the installed app has no reload button
+  m.append(b);
+});
 </script></body></html>

@@ -80,6 +80,7 @@
     const b = document.createElement("button");
     b.textContent = "Log out"; b.title = "Forget the GitHub token on this device";
     b.style.cssText = "position:fixed;right:10px;bottom:10px;z-index:9998;font:12px system-ui;padding:4px 10px;border-radius:999px;border:1px solid #8888;background:#0008;color:#ddd;cursor:pointer;opacity:.6";
+    if (document.getElementById("mnav") && innerWidth <= 760) b.style.bottom = "64px";      // above the reader's bottom bar on a phone
     b.onclick = () => confirm("Forget the token on this device?") && logout();
     document.body.appendChild(b);
   }
