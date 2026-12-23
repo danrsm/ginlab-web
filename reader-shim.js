@@ -23,5 +23,13 @@
     const url = typeof input === "string" ? input : input.url;
     return /^\/(api|vault)\//.test(url) ? route(url) : realFetch(input, init);
   };
-  addEventListener("DOMContentLoaded", () => GL.addLogout());
+  addEventListener("DOMContentLoaded", () => {
+    GL.addLogout();
+    // In the phone app, return to the dashboard this page was opened from, so that Back there doesn't lead here again.
+    document.getElementById("btn-dash")?.addEventListener("click", e => {
+      const key = sessionStorage.getItem("dash-entry");
+      if (!key || !window.navigation?.entries().some(x => x.key === key)) return;
+      e.preventDefault(); navigation.traverseTo(key);
+    });
+  });
 })();
